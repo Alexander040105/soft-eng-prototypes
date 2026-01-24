@@ -8,7 +8,7 @@ import pyttsx3
 recognizer = sr.Recognizer()
 mic = sr.Microphone()
 
-model = OllamaLLM(model="qwen3:7b")
+model = OllamaLLM(model="qwen3:1.7b")
 
 template = """
 You are a helpful AI assistant for our business.
@@ -27,15 +27,6 @@ Provide a clear, concise, and friendly response:
 prompt = ChatPromptTemplate.from_template(template)
 chain = prompt | model
 
-# def speak_ai(text):
-#     engine = pyttsx3.init()
-#     voices = engine.getProperty('voices')
-#     engine.setProperty('voice', voices[1].id)
-#     engine.say(text)
-#     engine.runAndWait()
-
-
-retriever.search_kwargs["k"] = 5
 
 
 
@@ -51,8 +42,8 @@ while True:
     print(f"\n🗣️ You asked: {question}")
 
     docs = retriever.invoke(question)
-    wiki = "\n\n".join(doc.page_content for doc in docs)
+    context = "\n\n".join(doc.page_content for doc in docs)
 
-    answer = chain.invoke({"wiki": wiki, "question": question})
+    answer = chain.invoke({"context": context, "question": question})
     print("\n🤖", answer)
     
