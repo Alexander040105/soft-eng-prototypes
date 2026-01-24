@@ -4,23 +4,14 @@ from langchain_core.documents import Document
 import os
 import pandas as pd
 
-current_dir  = os.getcwd()
+current_dir = os.getcwd()
 df = pd.read_csv(f"{current_dir}\\FAQsSample.csv")
 
-# CSV_PATH = os.path.join(
-#     PROJECT_ROOT,
-#     "scraped_pages",
-#     "terraria_dataChunks.csv"
-# )
-
-# df = pd.read_csv(CSV_PATH)
-
-# Clean column names (important)
+# Clean column names
 df.columns = df.columns.str.strip()
 embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
-# db_location = os.path.join(PROJECT_ROOT, "chroma_langchain_db")
-db_location = "./chrome_langchain_db"
+db_location = "./chroma_langchain_db"
 add_documents = not os.path.exists(db_location)
 
 if add_documents:
@@ -28,22 +19,26 @@ if add_documents:
     ids = []
 
     for i, row in df.iterrows():
-        page_content = " ".join(
-            str(x) for x in [
-                row.get("Category", ""),
-                row.get("Question", ""),
-                row.get("Answer", "")
-            ]
-            if pd.notna(x)
-        )
+        # IMPROVED: Structure the content more clearly for better embedding
+        question = str(row.get("Question", "")).strip()
+        answer = str(row.get("Answer", "")).strip()
+        category = str(row.get("Category", "")).strip()
+        keywords = str(row.get("Keywords", "")).strip()
+        
+        # Create rich page content with structured format
+        page_content = f"""Category: {category}
+Question: {question}
+Answer: {answer}
+Keywords: {keywords}"""
 
         metadata = {
-            "category": str(row.get("Category", i)),
-            "question": row.get("Question"),
-            "answer": row.get("Answer"),
-            "keywords": row.get("Keywords"),
-            "context_type": row.get("Context_Type"),
-            "priority": row.get("Priority"),
+            "category": category,
+            "question": question,
+            "answer": answer,
+            "keywords": keywords,
+            "context_type": str(row.get("Context_Type", "")),
+            "priority": str(row.get("Priority", "")),
+            "row_id": i
         }
 
         document = Document(
@@ -63,8 +58,14 @@ vector_store = Chroma(
 
 if add_documents:
     vector_store.add_documents(documents=documents, ids=ids)
+    print(f"✅ Added {len(documents)} documents to vector store")
 
-
+# IMPROVED: Use MMR (Maximum Marginal Relevance) for diverse results
 retriever = vector_store.as_retriever(
-    search_kwargs={"k": 5}
+    search_type="mmr",  # Better than default similarity
+    search_kwargs={
+        "k": 5,
+        "fetch_k": 20,  # Fetch more candidates, return top 5 diverse ones
+        "lambda_mult": 0.5  # Balance between relevance and diversity
+    }
 )
