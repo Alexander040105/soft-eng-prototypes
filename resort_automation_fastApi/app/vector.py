@@ -9,7 +9,7 @@ df = pd.read_csv(f"{current_dir}\\FAQsSample.csv")
 
 # Clean column names
 df.columns = df.columns.str.strip()
-embeddings = OllamaEmbeddings(model="nomic-embed-text")
+embeddings = OllamaEmbeddings(model="bge-m3")
 
 db_location = "./chroma_langchain_db"
 add_documents = not os.path.exists(db_location)

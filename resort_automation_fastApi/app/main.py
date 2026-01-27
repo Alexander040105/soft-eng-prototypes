@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Query, requests,status, Request, HTTPException, BackgroundTasks
+from fastapi import FastAPI, Query, status, Request, HTTPException, BackgroundTasks
 import requests
 from pydantic import BaseModel
 import os
@@ -41,6 +41,7 @@ async def receive_message(request: Request, background_tasks: BackgroundTasks):
                 sender_id = event["sender"]["id"]
                 user_text = event["message"]["text"]
                 background_tasks.add_task(handle_message, sender_id, user_text)
+                # send_message(sender_id, ask_ai(user_text))
     return {"status": "ok"}
 
 

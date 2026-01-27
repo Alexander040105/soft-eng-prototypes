@@ -5,11 +5,12 @@ import os
 import pandas as pd
 
 current_dir = os.getcwd()
-df = pd.read_csv(f"{current_dir}\\FAQsSample.csv")
+df = pd.read_csv(f"FAQsSample.csv")
 
 # Clean column names
 df.columns = df.columns.str.strip()
-embeddings = OllamaEmbeddings(model="nomic-embed-text")
+embeddings = OllamaEmbeddings(model="bge-m3")
+# embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
 db_location = "./chroma_langchain_db"
 add_documents = not os.path.exists(db_location)

@@ -1,11 +1,11 @@
 from langchain_ollama.llms import OllamaLLM
 from langchain_core.prompts import ChatPromptTemplate
 from .vector import retriever
-import speech_recognition as sr
-import pyttsx3
+# import speech_recognition as sr
+# import pyttsx3
 
-recognizer = sr.Recognizer()
-mic = sr.Microphone()
+# recognizer = sr.Recognizer()
+# mic = sr.Microphone()
 
 model = OllamaLLM(model="qwen3:1.7b")
 
